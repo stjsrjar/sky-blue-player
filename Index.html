@@ -1,0 +1,599 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sky Blue Video Player</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #87CEEB, #B0E2FF, #E0F7FA);
+            color: #2c3e50;
+            min-height: 100vh;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            overflow-x: hidden;
+        }
+        
+        .container {
+            max-width: 1200px;
+            width: 100%;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        
+        header {
+            text-align: center;
+            margin-bottom: 25px;
+            padding: 20px;
+            background: rgba(255, 255, 255, 0.85);
+            border-radius: 15px;
+            width: 100%;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+        }
+        
+        h1 {
+            font-size: 2.8rem;
+            margin-bottom: 10px;
+            color: #1a5276;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 15px;
+        }
+        
+        .subtitle {
+            font-size: 1.2rem;
+            opacity: 0.9;
+            color: #2874a6;
+        }
+        
+        .player-container {
+            background: rgba(255, 255, 255, 0.9);
+            border-radius: 15px;
+            overflow: hidden;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.15);
+            width: 100%;
+            margin-bottom: 25px;
+            transition: all 0.3s ease;
+            position: relative;
+        }
+        
+        .video-wrapper {
+            position: relative;
+            padding-top: 56.25%; /* 16:9 Aspect Ratio */
+        }
+        
+        #main-video {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: #000;
+            border-radius: 15px 15px 0 0;
+        }
+        
+        .controls {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            padding: 12px 15px;
+            background: rgba(255, 255, 255, 0.95);
+            gap: 10px;
+            border-radius: 0 0 15px 15px;
+        }
+        
+        .btn {
+            background: #3498db;
+            color: white;
+            border: none;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            font-size: 16px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.2s ease;
+            box-shadow: 0 3px 5px rgba(0, 0, 0, 0.1);
+        }
+        
+        .btn:hover {
+            background: #2980b9;
+            transform: scale(1.1);
+        }
+        
+        .btn-large {
+            width: 45px;
+            height: 45px;
+            font-size: 18px;
+        }
+        
+        .progress-container {
+            flex-grow: 1;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        #progress-bar {
+            flex-grow: 1;
+            height: 6px;
+            background: #d5e8f7;
+            border-radius: 3px;
+            cursor: pointer;
+            position: relative;
+        }
+        
+        #progress-fill {
+            height: 100%;
+            background: #3498db;
+            border-radius: 3px;
+            width: 0%;
+        }
+        
+        .time-display {
+            font-size: 14px;
+            font-family: monospace;
+            min-width: 90px;
+            text-align: center;
+            color: #2c3e50;
+        }
+        
+        .control-group {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 5px 12px;
+            background: rgba(52, 152, 219, 0.1);
+            border-radius: 20px;
+        }
+        
+        .control-group label {
+            font-size: 14px;
+            color: #2874a6;
+        }
+        
+        select, input[type="range"] {
+            background: #e3f2fd;
+            color: #2c3e50;
+            border: 1px solid #bbdefb;
+            border-radius: 15px;
+            padding: 5px 10px;
+            outline: none;
+        }
+        
+        .speed-section {
+            background: rgba(255, 255, 255, 0.9);
+            border-radius: 15px;
+            padding: 20px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+            width: 100%;
+            margin-bottom: 25px;
+        }
+        
+        .speed-section h3 {
+            margin-bottom: 15px;
+            color: #1a5276;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            border-bottom: 2px solid #bbdefb;
+            padding-bottom: 10px;
+        }
+        
+        .speed-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(70px, 1fr));
+            gap: 10px;
+        }
+        
+        .speed-btn {
+            padding: 10px 5px;
+            background: #e3f2fd;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            text-align: center;
+            border: 2px solid #bbdefb;
+            font-weight: 500;
+        }
+        
+        .speed-btn:hover, .speed-btn.active {
+            background: #bbdefb;
+            border-color: #3498db;
+            transform: translateY(-2px);
+        }
+        
+        .file-section {
+            background: rgba(255, 255, 255, 0.9);
+            border-radius: 15px;
+            padding: 20px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+            width: 100%;
+        }
+        
+        .file-section h3 {
+            margin-bottom: 15px;
+            color: #1a5276;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            border-bottom: 2px solid #bbdefb;
+            padding-bottom: 10px;
+        }
+        
+        .file-input-container {
+            margin-top: 15px;
+            position: relative;
+        }
+        
+        .file-input-container input {
+            position: absolute;
+            left: 0;
+            top: 0;
+            opacity: 0;
+            width: 100%;
+            height: 100%;
+            cursor: pointer;
+        }
+        
+        .file-input-label {
+            display: block;
+            padding: 12px 20px;
+            background: #3498db;
+            color: white;
+            border-radius: 30px;
+            text-align: center;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+        
+        .file-input-label:hover {
+            background: #2874a6;
+            transform: translateY(-2px);
+        }
+        
+        .notification {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            background: #2ecc71;
+            color: white;
+            padding: 15px 25px;
+            border-radius: 10px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+            transform: translateX(200%);
+            transition: transform 0.3s ease;
+            z-index: 1000;
+        }
+        
+        .notification.show {
+            transform: translateX(0);
+        }
+        
+        .footer {
+            text-align: center;
+            margin-top: 30px;
+            padding: 20px;
+            color: #1a5276;
+            font-size: 0.9rem;
+            width: 100%;
+        }
+        
+        @media (max-width: 900px) {
+            .speed-grid {
+                grid-template-columns: repeat(auto-fill, minmax(60px, 1fr));
+            }
+        }
+        
+        @media (max-width: 600px) {
+            h1 {
+                font-size: 2rem;
+            }
+            
+            .btn {
+                width: 35px;
+                height: 35px;
+            }
+            
+            .controls {
+                gap: 5px;
+                padding: 10px;
+            }
+            
+            .time-display {
+                font-size: 12px;
+                min-width: 80px;
+            }
+            
+            .control-group {
+                padding: 4px 8px;
+            }
+            
+            .speed-grid {
+                grid-template-columns: repeat(5, 1fr);
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1><i class="fas fa-video"></i> Sky Blue Video Player</h1>
+            <p class="subtitle">Custom Speed Options • Large Video Size • Fullscreen Support</p>
+        </header>
+        
+        <div class="player-container">
+            <div class="video-wrapper">
+                <video id="main-video">
+                    <source src="https://assets.codepen.io/3364143/sample.mp4" type="video/mp4">
+                    Your browser does not support the video tag.
+                </video>
+            </div>
+            
+            <div class="controls">
+                <button class="btn btn-large" id="play-btn" title="Play/Pause">
+                    <i class="fas fa-play"></i>
+                </button>
+                
+                <button class="btn" id="back-10" title="10 seconds back">
+                    <i class="fas fa-backward"></i>
+                </button>
+                
+                <button class="btn" id="forward-10" title="10 seconds forward">
+                    <i class="fas fa-forward"></i>
+                </button>
+                
+                <div class="progress-container">
+                    <div id="progress-bar">
+                        <div id="progress-fill"></div>
+                    </div>
+                    <div class="time-display">
+                        <span id="current-time">00:00</span> / <span id="duration">00:00</span>
+                    </div>
+                </div>
+                
+                <div class="control-group">
+                    <label for="volume"><i class="fas fa-volume-up"></i></label>
+                    <input type="range" id="volume" min="0" max="1" step="0.1" value="1">
+                </div>
+                
+                <button class="btn" id="fullscreen-btn" title="Fullscreen">
+                    <i class="fas fa-expand"></i>
+                </button>
+            </div>
+        </div>
+        
+        <div class="speed-section">
+            <h3><i class="fas fa-tachometer-alt"></i> Playback Speed</h3>
+            <div class="speed-grid">
+                <div class="speed-btn" data-speed="0.5">0.5x</div>
+                <div class="speed-btn" data-speed="1">1x</div>
+                <div class="speed-btn active" data-speed="1.1">1.1x</div>
+                <div class="speed-btn" data-speed="1.2">1.2x</div>
+                <div class="speed-btn" data-speed="1.3">1.3x</div>
+                <div class="speed-btn" data-speed="1.4">1.4x</div>
+                <div class="speed-btn" data-speed="1.5">1.5x</div>
+                <div class="speed-btn" data-speed="1.6">1.6x</div>
+                <div class="speed-btn" data-speed="1.7">1.7x</div>
+                <div class="speed-btn" data-speed="1.8">1.8x</div>
+                <div class="speed-btn" data-speed="1.9">1.9x</div>
+                <div class="speed-btn" data-speed="2">2x</div>
+                <div class="speed-btn" data-speed="3">3x</div>
+                <div class="speed-btn" data-speed="4">4x</div>
+                <div class="speed-btn" data-speed="5">5x</div>
+                <div class="speed-btn" data-speed="6">6x</div>
+                <div class="speed-btn" data-speed="7">7x</div>
+                <div class="speed-btn" data-speed="8">8x</div>
+                <div class="speed-btn" data-speed="9">9x</div>
+                <div class="speed-btn" data-speed="10">10x</div>
+            </div>
+        </div>
+        
+        <div class="file-section">
+            <h3><i class="fas fa-folder-open"></i> Open Video File</h3>
+            <p>Play videos from your device storage</p>
+            <div class="file-input-container">
+                <input type="file" id="video-file" accept="video/*">
+                <div class="file-input-label">
+                    <i class="fas fa-cloud-upload-alt"></i> Select Video File
+                </div>
+            </div>
+        </div>
+        
+        <div class="footer">
+            <p>© 2025 Sky Blue Video Player | All Rights Reserved | Made with <i class="fas fa-heart" style="color:#e74c3c"></i></p>
+        </div>
+        
+        <div class="notification" id="notification">
+            Video loaded successfully!
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const video = document.getElementById('main-video');
+            const playBtn = document.getElementById('play-btn');
+            const back10Btn = document.getElementById('back-10');
+            const forward10Btn = document.getElementById('forward-10');
+            const volumeSlider = document.getElementById('volume');
+            const progressBar = document.getElementById('progress-bar');
+            const progressFill = document.getElementById('progress-fill');
+            const currentTimeEl = document.getElementById('current-time');
+            const durationEl = document.getElementById('duration');
+            const fullscreenBtn = document.getElementById('fullscreen-btn');
+            const videoFileInput = document.getElementById('video-file');
+            const speedButtons = document.querySelectorAll('.speed-btn');
+            const notification = document.getElementById('notification');
+            
+            // Play/Pause functionality
+            playBtn.addEventListener('click', togglePlay);
+            video.addEventListener('click', togglePlay);
+            
+            function togglePlay() {
+                if (video.paused || video.ended) {
+                    video.play();
+                    playBtn.innerHTML = '<i class="fas fa-pause"></i>';
+                } else {
+                    video.pause();
+                    playBtn.innerHTML = '<i class="fas fa-play"></i>';
+                }
+            }
+            
+            // Skip buttons
+            back10Btn.addEventListener('click', () => {
+                video.currentTime -= 10;
+            });
+            
+            forward10Btn.addEventListener('click', () => {
+                video.currentTime += 10;
+            });
+            
+            // Volume control
+            volumeSlider.addEventListener('input', () => {
+                video.volume = volumeSlider.value;
+            });
+            
+            // Speed buttons
+            speedButtons.forEach(button => {
+                button.addEventListener('click', () => {
+                    // Remove active class from all buttons
+                    speedButtons.forEach(btn => btn.classList.remove('active'));
+                    
+                    // Add active class to clicked button
+                    button.classList.add('active');
+                    
+                    // Set playback speed
+                    const speed = parseFloat(button.getAttribute('data-speed'));
+                    video.playbackRate = speed;
+                    
+                    // Show notification
+                    showNotification(`Speed set to ${speed}x`);
+                });
+            });
+            
+            // Progress bar
+            video.addEventListener('timeupdate', updateProgress);
+            
+            function updateProgress() {
+                const percent = (video.currentTime / video.duration) * 100;
+                progressFill.style.width = `${percent}%`;
+                
+                // Update time displays
+                currentTimeEl.textContent = formatTime(video.currentTime);
+                
+                if (!isNaN(video.duration)) {
+                    durationEl.textContent = formatTime(video.duration);
+                }
+            }
+            
+            function formatTime(seconds) {
+                const mins = Math.floor(seconds / 60);
+                const secs = Math.floor(seconds % 60);
+                return `${mins.toString().padStart(2, '0')}:${secs.toString().padStart(2, '0')}`;
+            }
+            
+            // Click on progress bar to seek
+            progressBar.addEventListener('click', (e) => {
+                const pos = (e.pageX - progressBar.getBoundingClientRect().left) / progressBar.offsetWidth;
+                video.currentTime = pos * video.duration;
+            });
+            
+            // Fullscreen functionality
+            fullscreenBtn.addEventListener('click', toggleFullscreen);
+            
+            function toggleFullscreen() {
+                if (!document.fullscreenElement) {
+                    if (video.requestFullscreen) {
+                        video.requestFullscreen();
+                    } else if (video.mozRequestFullScreen) { /* Firefox */
+                        video.mozRequestFullScreen();
+                    } else if (video.webkitRequestFullscreen) { /* Chrome, Safari & Opera */
+                        video.webkitRequestFullscreen();
+                    } else if (video.msRequestFullscreen) { /* IE/Edge */
+                        video.msRequestFullscreen();
+                    }
+                    fullscreenBtn.innerHTML = '<i class="fas fa-compress"></i>';
+                } else {
+                    if (document.exitFullscreen) {
+                        document.exitFullscreen();
+                    } else if (document.mozCancelFullScreen) { /* Firefox */
+                        document.mozCancelFullScreen();
+                    } else if (document.webkitExitFullscreen) { /* Chrome, Safari & Opera */
+                        document.webkitExitFullscreen();
+                    } else if (document.msExitFullscreen) { /* IE/Edge */
+                        document.msExitFullscreen();
+                    }
+                    fullscreenBtn.innerHTML = '<i class="fas fa-expand"></i>';
+                }
+            }
+            
+            // Load local video file
+            videoFileInput.addEventListener('change', function(e) {
+                const file = e.target.files[0];
+                if (file) {
+                    const fileURL = URL.createObjectURL(file);
+                    video.src = fileURL;
+                    
+                    // Auto play the video
+                    setTimeout(() => {
+                        video.play();
+                        playBtn.innerHTML = '<i class="fas fa-pause"></i>';
+                        showNotification("Video loaded successfully!");
+                    }, 500);
+                }
+            });
+            
+            // Keyboard shortcuts
+            document.addEventListener('keydown', (e) => {
+                // Spacebar to play/pause
+                if (e.code === 'Space') {
+                    e.preventDefault();
+                    togglePlay();
+                }
+                
+                // Arrow keys for navigation
+                if (e.key === 'ArrowLeft') {
+                    video.currentTime -= 5;
+                } else if (e.key === 'ArrowRight') {
+                    video.currentTime += 5;
+                }
+                
+                // F for fullscreen
+                if (e.key === 'f' || e.key === 'F') {
+                    toggleFullscreen();
+                }
+            });
+            
+            // Show notification function
+            function showNotification(message) {
+                notification.textContent = message;
+                notification.classList.add('show');
+                
+                setTimeout(() => {
+                    notification.classList.remove('show');
+                }, 3000);
+            }
+            
+            // Initialize video
+            video.addEventListener('loadedmetadata', () => {
+                durationEl.textContent = formatTime(video.duration);
+            });
+        });
+    </script>
+</body>
+</html>
